@@ -36,7 +36,24 @@ static class Program
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
-        app.MapGamePlayTrackerApi();
+        app.MapGamePlayTrackerApi(() =>
+        {
+            string? selected = null;
+            var t = new Thread(() =>
+            {
+                using var dlg = new OpenFileDialog
+                {
+                    Title = "Select game executable",
+                    Filter = "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
+                };
+                if (dlg.ShowDialog() == DialogResult.OK)
+                    selected = dlg.FileName;
+            });
+            t.SetApartmentState(ApartmentState.STA);
+            t.Start();
+            t.Join();
+            return selected;
+        });
 
         using (var scope = app.Services.CreateScope())
         {
@@ -56,6 +73,7 @@ sealed class TrayContext : ApplicationContext
     private readonly WebApplication _app;
     private readonly NotifyIcon _notifyIcon;
     private readonly Form _window;
+    private readonly Icon _appIcon;
     private readonly CancellationTokenSource _cts = new();
     private readonly SessionManager _sessions = new();
     private bool _paused;
@@ -64,6 +82,8 @@ sealed class TrayContext : ApplicationContext
     public TrayContext(WebApplication app)
     {
         _app = app;
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "gt.ico");
+        _appIcon = File.Exists(iconPath) ? new Icon(iconPath) : SystemIcons.Application;
 
         var webView = new WebView2 { Dock = DockStyle.Fill };
         _window = new Form
@@ -73,7 +93,7 @@ sealed class TrayContext : ApplicationContext
             Height = 720,
             StartPosition = FormStartPosition.CenterScreen,
             BackColor = Color.FromArgb(13, 15, 18),
-            Icon = SystemIcons.Application
+            Icon = _appIcon
         };
         _window.Controls.Add(webView);
         _window.FormClosing += (_, e) =>
@@ -102,7 +122,7 @@ sealed class TrayContext : ApplicationContext
 
         _notifyIcon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _appIcon,
             Text = "GamePlayTracker",
             ContextMenuStrip = menu,
             Visible = true

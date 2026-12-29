@@ -39,6 +39,7 @@ export default function App() {
   const [games, setGames] = useState<GameItem[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [title, setTitle] = useState('');
+  const [exePath, setExePath] = useState('');
   const [apiOk, setApiOk] = useState<boolean | null>(null);
   const [scanMsg, setScanMsg] = useState('');
   const [editing, setEditing] = useState<GameItem | null>(null);
@@ -56,15 +57,32 @@ export default function App() {
 
   useEffect(() => { load(); }, []);
 
+  const browseExe = async () => {
+    try {
+      const res = await fetch('/api/browse-exe');
+      const data = await res.json();
+      if (data.path) {
+        setExePath(data.path);
+        if (!title.trim()) {
+          const name = data.path.split(/[\\/]/).pop()?.replace(/\.exe$/i, '') ?? '';
+          setTitle(name);
+        }
+      }
+    } catch {
+      // ignore if dialog cancelled or unsupported
+    }
+  };
+
   const addGame = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
     await fetch('/api/games', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title: title.trim() }),
+      body: JSON.stringify({ title: title.trim(), executablePath: exePath || null }),
     });
     setTitle('');
+    setExePath('');
     await load();
   };
 
@@ -184,13 +202,21 @@ export default function App() {
           </div>
         )}
 
-        <form onSubmit={addGame} style={{ display: 'flex', gap: 'var(--space-3)', marginBottom: 'var(--space-6)', maxWidth: 480 }}>
+        <form onSubmit={addGame} style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', marginBottom: 'var(--space-6)', maxWidth: 680 }}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Add game title manually..."
-            style={{ ...inputStyle, flex: 1, background: 'var(--surface-1)' }}
+            style={{ ...inputStyle, flex: 1, minWidth: 220, background: 'var(--surface-1)' }}
           />
+          <button
+            type="button"
+            onClick={browseExe}
+            style={{ ...inputStyle, cursor: 'pointer', fontSize: 13 }}
+            title={exePath || 'Browse for game .exe'}
+          >
+            {exePath ? 'EXE Selected' : 'Browse .exe'}
+          </button>
           <button
             type="submit"
             style={{
