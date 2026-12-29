@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 using GamePlayTracker.Api;
@@ -10,6 +9,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Web.WebView2.WinForms;
 
 namespace GamePlayTracker.Desktop;
 
@@ -46,7 +46,7 @@ static class Program
                 db.SaveChanges();
         }
 
-        _ = app.StartAsync();
+        app.StartAsync().GetAwaiter().GetResult();
         Application.Run(new TrayContext(app));
     }
 }
@@ -55,17 +55,41 @@ sealed class TrayContext : ApplicationContext
 {
     private readonly WebApplication _app;
     private readonly NotifyIcon _notifyIcon;
+    private readonly Form _window;
     private readonly CancellationTokenSource _cts = new();
     private readonly SessionManager _sessions = new();
     private bool _paused;
+    private bool _allowClose;
 
     public TrayContext(WebApplication app)
     {
         _app = app;
 
+        var webView = new WebView2 { Dock = DockStyle.Fill };
+        _window = new Form
+        {
+            Text = "GamePlayTracker",
+            Width = 1120,
+            Height = 720,
+            StartPosition = FormStartPosition.CenterScreen,
+            BackColor = Color.FromArgb(13, 15, 18),
+            Icon = SystemIcons.Application
+        };
+        _window.Controls.Add(webView);
+        _window.FormClosing += (_, e) =>
+        {
+            if (_allowClose) return;
+            e.Cancel = true;
+            _window.Hide();
+        };
+        _window.Shown += async (_, _) =>
+        {
+            await webView.EnsureCoreWebView2Async();
+            webView.Source = new Uri("http://127.0.0.1:5088");
+        };
+
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Open Dashboard", null, (_, _) =>
-            Process.Start(new ProcessStartInfo("http://127.0.0.1:5088") { UseShellExecute = true }));
+        menu.Items.Add("Open GamePlayTracker", null, (_, _) => ShowWindow());
         var pauseItem = new ToolStripMenuItem("Pause Tracking");
         pauseItem.Click += (_, _) =>
         {
@@ -83,8 +107,17 @@ sealed class TrayContext : ApplicationContext
             ContextMenuStrip = menu,
             Visible = true
         };
+        _notifyIcon.DoubleClick += (_, _) => ShowWindow();
 
+        ShowWindow();
         _ = Task.Run(() => MonitorLoopAsync(_cts.Token));
+    }
+
+    private void ShowWindow()
+    {
+        _window.Show();
+        _window.WindowState = FormWindowState.Normal;
+        _window.Activate();
     }
 
     private async Task MonitorLoopAsync(CancellationToken ct)
@@ -110,7 +143,10 @@ sealed class TrayContext : ApplicationContext
 
     protected override void ExitThreadCore()
     {
+        _allowClose = true;
         _cts.Cancel();
+        _window.Close();
+        _window.Dispose();
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
         _app.StopAsync().GetAwaiter().GetResult();
