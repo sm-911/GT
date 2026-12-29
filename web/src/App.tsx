@@ -25,12 +25,23 @@ const fmt = (sec: number) => {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 };
 
+const inputStyle = {
+  height: 'var(--control-height)',
+  padding: '0 var(--space-3)',
+  borderRadius: 'var(--radius-control)',
+  border: '1px solid var(--border-strong)',
+  background: 'var(--surface-2)',
+  color: 'var(--text-primary)',
+};
+
 export default function App() {
   const [theme, setTheme] = useState<'amber' | 'cobalt'>('amber');
   const [games, setGames] = useState<GameItem[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [title, setTitle] = useState('');
   const [apiOk, setApiOk] = useState<boolean | null>(null);
+  const [scanMsg, setScanMsg] = useState('');
+  const [editing, setEditing] = useState<GameItem | null>(null);
 
   const load = async () => {
     try {
@@ -54,6 +65,41 @@ export default function App() {
       body: JSON.stringify({ title: title.trim() }),
     });
     setTitle('');
+    await load();
+  };
+
+  const autoDetect = async () => {
+    setScanMsg('Scanning drives...');
+    try {
+      const res = await fetch('/api/scan/auto', { method: 'POST' });
+      const data = await res.json();
+      setScanMsg(`Scanned ${data.scannedRoots} folders · Added ${data.added} new games`);
+      await load();
+    } catch {
+      setScanMsg('Scan failed');
+    }
+  };
+
+  const saveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editing || !editing.title.trim()) return;
+    await fetch(`/api/games/${editing.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: editing.title,
+        genre: editing.genre,
+        releaseYear: editing.releaseYear,
+        completionStatus: editing.completionStatus,
+      }),
+    });
+    setEditing(null);
+    await load();
+  };
+
+  const deleteGame = async (id: string) => {
+    await fetch(`/api/games/${id}`, { method: 'DELETE' });
+    setEditing(null);
     await load();
   };
 
@@ -91,30 +137,36 @@ export default function App() {
             GamePlay<span style={{ color: 'var(--accent-primary)' }}>Tracker</span>
           </h2>
           <p style={{ margin: 'var(--space-2) 0 0', fontSize: 12, color: 'var(--text-muted)' }}>
-            API: {apiOk === null ? 'checking...' : apiOk ? 'online (loopback)' : 'offline'}
+            {apiOk === null ? 'Connecting...' : apiOk ? 'Tracker active' : 'Tracker offline'}
           </p>
         </div>
-        <button
-          onClick={toggleTheme}
-          style={{
-            height: 'var(--control-height)',
-            borderRadius: 'var(--radius-control)',
-            border: '1px solid var(--border-strong)',
-            background: 'var(--surface-2)',
-            color: 'var(--text-primary)',
-            cursor: 'pointer',
-            fontSize: 13,
-          }}
-        >
+        <button onClick={toggleTheme} style={{ ...inputStyle, cursor: 'pointer', fontSize: 13 }}>
           Theme: {theme === 'amber' ? 'Dark (Amber)' : 'Dark (Cobalt)'}
         </button>
       </aside>
 
       <main style={{ flex: 1, padding: 'var(--page-margin)' }}>
-        <h1 style={{ margin: '0 0 var(--space-2)', fontSize: 28, fontWeight: 600 }}>Library</h1>
-        <p style={{ margin: '0 0 var(--space-6)', color: 'var(--text-secondary)' }}>
-          {games.length} {games.length === 1 ? 'game' : 'games'} tracked locally
-        </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+          <div>
+            <h1 style={{ margin: '0 0 var(--space-1)', fontSize: 28, fontWeight: 600 }}>Library</h1>
+            <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 13 }}>
+              {games.length} {games.length === 1 ? 'game' : 'games'} tracked locally
+              {scanMsg ? ` · ${scanMsg}` : ''}
+            </p>
+          </div>
+          <button
+            onClick={autoDetect}
+            style={{
+              ...inputStyle,
+              background: 'var(--surface-2)',
+              cursor: 'pointer',
+              fontWeight: 500,
+              fontSize: 13,
+            }}
+          >
+            Auto-Detect Games
+          </button>
+        </div>
 
         {stats && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(120px, 1fr))', gap: 'var(--grid-gutter)', marginBottom: 'var(--space-6)', maxWidth: 680 }}>
@@ -136,16 +188,8 @@ export default function App() {
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Add game title..."
-            style={{
-              flex: 1,
-              height: 'var(--control-height)',
-              padding: '0 var(--space-3)',
-              borderRadius: 'var(--radius-control)',
-              border: '1px solid var(--border-strong)',
-              background: 'var(--surface-1)',
-              color: 'var(--text-primary)',
-            }}
+            placeholder="Add game title manually..."
+            style={{ ...inputStyle, flex: 1, background: 'var(--surface-1)' }}
           />
           <button
             type="submit"
@@ -164,6 +208,43 @@ export default function App() {
           </button>
         </form>
 
+        {editing && (
+          <form
+            onSubmit={saveEdit}
+            style={{
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-panel)',
+              padding: 'var(--space-4)',
+              marginBottom: 'var(--space-6)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 'var(--space-3)',
+              alignItems: 'center',
+            }}
+          >
+            <input value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} placeholder="Title" style={inputStyle} />
+            <input value={editing.genre ?? ''} onChange={(e) => setEditing({ ...editing, genre: e.target.value })} placeholder="Genre" style={inputStyle} />
+            <input
+              type="number"
+              value={editing.releaseYear ?? ''}
+              onChange={(e) => setEditing({ ...editing, releaseYear: e.target.value ? Number(e.target.value) : null })}
+              placeholder="Year"
+              style={{ ...inputStyle, width: 96 }}
+            />
+            <select
+              value={editing.completionStatus}
+              onChange={(e) => setEditing({ ...editing, completionStatus: Number(e.target.value) })}
+              style={inputStyle}
+            >
+              {COMPLETION_LABELS.map((l, i) => <option key={l} value={i}>{l}</option>)}
+            </select>
+            <button type="submit" style={{ ...inputStyle, border: 'none', background: 'var(--accent-primary)', color: '#0D0F12', fontWeight: 600, cursor: 'pointer' }}>Save</button>
+            <button type="button" onClick={() => setEditing(null)} style={{ ...inputStyle, cursor: 'pointer' }}>Cancel</button>
+            <button type="button" onClick={() => deleteGame(editing.id)} style={{ ...inputStyle, borderColor: 'var(--status-danger)', color: 'var(--status-danger)', cursor: 'pointer' }}>Delete</button>
+          </form>
+        )}
+
         <section
           style={{
             background: 'var(--surface-1)',
@@ -174,7 +255,7 @@ export default function App() {
         >
           {games.length === 0 ? (
             <p style={{ margin: 0, padding: 'var(--space-6)', color: 'var(--text-muted)', fontSize: 13 }}>
-              No games yet. Add one above once the loopback API is running.
+              No games yet. Click <strong>Auto-Detect Games</strong> or add one above.
             </p>
           ) : (
             games.map((g) => (
@@ -189,26 +270,45 @@ export default function App() {
                 }}
               >
                 <div>
-                  <div style={{ fontWeight: 500 }}>{g.title}</div>
+                  <div style={{ fontWeight: 500 }}>
+                    {g.title} {g.releaseYear ? <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>({g.releaseYear})</span> : null}
+                  </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {fmt(g.totalSeconds)} · {g.sessionCount} sessions
+                    {g.genre ? `${g.genre} · ` : ''}{fmt(g.totalSeconds)} · {g.sessionCount} sessions
                   </div>
                 </div>
-                <button
-                  onClick={() => cycleCompletion(g)}
-                  style={{
-                    height: 28,
-                    padding: '0 var(--space-3)',
-                    borderRadius: 'var(--radius-tag)',
-                    border: '1px solid var(--border-strong)',
-                    background: 'var(--surface-2)',
-                    color: 'var(--text-secondary)',
-                    fontSize: 12,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {COMPLETION_LABELS[g.completionStatus] ?? 'Not Started'}
-                </button>
+                <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
+                  <button
+                    onClick={() => setEditing(g)}
+                    style={{
+                      height: 28,
+                      padding: '0 var(--space-3)',
+                      borderRadius: 'var(--radius-tag)',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--surface-2)',
+                      color: 'var(--text-secondary)',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => cycleCompletion(g)}
+                    style={{
+                      height: 28,
+                      padding: '0 var(--space-3)',
+                      borderRadius: 'var(--radius-tag)',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--surface-2)',
+                      color: 'var(--text-secondary)',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {COMPLETION_LABELS[g.completionStatus] ?? 'Not Started'}
+                  </button>
+                </div>
               </div>
             ))
           )}
