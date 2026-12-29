@@ -1,0 +1,55 @@
+/* Generated from 09_DESIGN_TOKENS.json */
+
+:root,
+[data-theme="amber"] {
+  --bg-base: #0D0F12;
+  --bg-sidebar: #101318;
+  --surface-1: #14171C;
+  --surface-2: #1A1E25;
+  --surface-3: #222730;
+  --border-subtle: #232832;
+  --border-strong: #323946;
+  --text-primary: #F2F4F8;
+  --text-secondary: #9FA8B8;
+  --text-muted: #6B7485;
+  --accent-primary: #E5A93C;
+  --accent-subtle: #272C35;
+  --status-success: #38C98A;
+  --status-warning: #F2B84B;
+  --status-danger: #F06B75;
+}
+
+[data-theme="cobalt"] {
+  --accent-primary: #3B82F6;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+
+  --sidebar-width: 220px;
+  --control-height: 36px;
+  --grid-gutter: 20px;
+  --page-margin: 48px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+node_modules/
+web/dist/
+*.db
+*.db-shm
+*.db-wal
+*.user
+*.suo
+.vs/

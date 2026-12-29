@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\GamePlayTracker.Core\GamePlayTracker.Core.csproj" />
+    <ProjectReference Include="..\GamePlayTracker.Tracker\GamePlayTracker.Tracker.csproj" />
+    <ProjectReference Include="..\GamePlayTracker.Data\GamePlayTracker.Data.csproj" />
+    <ProjectReference Include="..\GamePlayTracker.Api\GamePlayTracker.Api.csproj" />
+  </ItemGroup>
+</Project>

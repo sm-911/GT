@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GamePlayTracker.Desktop/GamePlayTracker.Desktop.csproj" />
+  </Folder>
+</Solution>
