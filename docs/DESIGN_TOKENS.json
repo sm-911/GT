@@ -1,0 +1,154 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "collections": {
+    "GamePlayTracker / Theme": {
+      "modes": [
+        "Dark (Amber)",
+        "Dark (Cobalt)"
+      ],
+      "variables": {
+        "bg/base": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#0D0F12",
+            "Dark (Cobalt)": "#0D0F12"
+          },
+          "$description": "Main application background (true neutral obsidian)"
+        },
+        "bg/sidebar": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#101318",
+            "Dark (Cobalt)": "#101318"
+          },
+          "$description": "Sidebar and navigation surface"
+        },
+        "surface/1": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#14171C",
+            "Dark (Cobalt)": "#14171C"
+          },
+          "$description": "Primary panels and content sections"
+        },
+        "surface/2": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#1A1E25",
+            "Dark (Cobalt)": "#1A1E25"
+          },
+          "$description": "Raised drawers, menus, popovers, and table headers"
+        },
+        "surface/3": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#222730",
+            "Dark (Cobalt)": "#222730"
+          },
+          "$description": "Hover/selected rows and active surface fills"
+        },
+        "border/subtle": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#232832",
+            "Dark (Cobalt)": "#232832"
+          },
+          "$description": "Structural 1px hairlines and section dividers"
+        },
+        "border/strong": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#323946",
+            "Dark (Cobalt)": "#323946"
+          },
+          "$description": "Input borders and focused container outlines"
+        },
+        "text/primary": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#F2F4F8",
+            "Dark (Cobalt)": "#F2F4F8"
+          },
+          "$description": "Main text and primary figures"
+        },
+        "text/secondary": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#9FA8B8",
+            "Dark (Cobalt)": "#9FA8B8"
+          },
+          "$description": "Secondary labels and descriptions"
+        },
+        "text/muted": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#6B7485",
+            "Dark (Cobalt)": "#6B7485"
+          },
+          "$description": "Hints, timestamps, and metadata"
+        },
+        "accent/primary": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#E5A93C",
+            "Dark (Cobalt)": "#3B82F6"
+          },
+          "$description": "Primary actions, active nav indicator, and key chart highlights"
+        },
+        "accent/subtle": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#272C35",
+            "Dark (Cobalt)": "#272C35"
+          },
+          "$description": "Muted secondary action fills"
+        },
+        "status/success": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#38C98A",
+            "Dark (Cobalt)": "#38C98A"
+          },
+          "$description": "Installed, saved, completed"
+        },
+        "status/warning": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#F2B84B",
+            "Dark (Cobalt)": "#F2B84B"
+          },
+          "$description": "Needs attention, disconnected drive"
+        },
+        "status/danger": {
+          "$type": "color",
+          "$value": {
+            "Dark (Amber)": "#F06B75",
+            "Dark (Cobalt)": "#F06B75"
+          },
+          "$description": "Errors and destructive actions"
+        }
+      }
+    },
+    "GamePlayTracker / Layout & Radii": {
+      "modes": [
+        "Desktop"
+      ],
+      "variables": {
+        "spacing/1": { "$type": "number", "$value": { "Desktop": 4 } },
+        "spacing/2": { "$type": "number", "$value": { "Desktop": 8 } },
+        "spacing/3": { "$type": "number", "$value": { "Desktop": 12 } },
+        "spacing/4": { "$type": "number", "$value": { "Desktop": 16 } },
+        "spacing/5": { "$type": "number", "$value": { "Desktop": 20 } },
+        "spacing/6": { "$type": "number", "$value": { "Desktop": 24 } },
+        "spacing/8": { "$type": "number", "$value": { "Desktop": 32 } },
+        "radius/tag": { "$type": "number", "$value": { "Desktop": 4 } },
+        "radius/control": { "$type": "number", "$value": { "Desktop": 6 } },
+        "radius/panel": { "$type": "number", "$value": { "Desktop": 8 } },
+        "layout/sidebar-width": { "$type": "number", "$value": { "Desktop": 220 } },
+        "layout/control-height": { "$type": "number", "$value": { "Desktop": 36 } },
+        "layout/grid-gutter": { "$type": "number", "$value": { "Desktop": 20 } },
+        "layout/page-margin": { "$type": "number", "$value": { "Desktop": 48 } }
+      }
+    }
+  }
+}

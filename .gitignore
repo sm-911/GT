@@ -9,3 +9,4 @@ web/dist/
 *.user
 *.suo
 .vs/
+*.tsbuildinfo
