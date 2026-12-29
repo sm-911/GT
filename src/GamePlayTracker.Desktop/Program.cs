@@ -27,7 +27,9 @@ static class Program
         builder.Services.AddDbContext<GameDbContext>(opt => opt.UseSqlite($"Data Source={dbPath}"));
 
         var app = builder.Build();
-        var webDist = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "web", "dist"));
+        var publishedWebDist = Path.Combine(AppContext.BaseDirectory, "web", "dist");
+        var devWebDist = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "web", "dist"));
+        var webDist = Directory.Exists(publishedWebDist) ? publishedWebDist : devWebDist;
         if (Directory.Exists(webDist))
         {
             var files = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webDist);
